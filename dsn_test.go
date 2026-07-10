@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	connsql "github.com/omcrgnt/conn-sql"
+
+	_ "github.com/omcrgnt/conn-sql/postgres"
 )
 
 func TestParseDSN_postgres(t *testing.T) {
