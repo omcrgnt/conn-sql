@@ -1,0 +1,84 @@
+# conn-sql
+
+Postgres SQL resource for omcrgnt apps: DSN-only config, `vinovest/sqlx`, `XSAM/otelsql`, ctx-first API.
+
+## Driver import (application)
+
+```go
+import _ "github.com/jackc/pgx/v5/stdlib"
+```
+
+## Catalog
+
+```go
+type catalog struct {
+    DB *connsql.DB `ecfg:"DB"`
+    Tx port.Transactor // wire: same *connsql.DB implements port.Transactor
+}
+```
+
+## Environment
+
+| Variable | Description |
+|----------|-------------|
+| `CONN_SQL_DSN` | `postgres://user:pass@host:5432/db?sslmode=disable` |
+| `CONN_SQL_LABEL` | Resource label (otel / metrics) |
+| `CONN_SQL_POOL_MAX_OPEN` | Max open conns (default 10) |
+| `CONN_SQL_POOL_MAX_IDLE` | Max idle conns (default 5) |
+| `CONN_SQL_POOL_MAX_LIFETIME` | Conn max lifetime (default 30m) |
+| `CONN_SQL_POOL_MAX_IDLE_TIME` | Conn max idle time (default 5m) |
+
+## API
+
+| Method | Rows / affected | On mismatch |
+|--------|-----------------|-------------|
+| `GetOne` | exactly 1 read | `ErrNoRows` / `ErrMultipleRows` |
+| `GetList` | 0..N read | always ok |
+| `Exec` | any | no check |
+| `ExecOne` | exactly 1 write | `ErrNoRows` / `ErrMultipleRows` + **rollback** (implicit tx) |
+
+All methods take `context.Context` as the first argument (no `Context` suffix in names).
+
+### Query
+
+```go
+var qUserByEmail = connsql.Q("user_by_email", `SELECT id, email FROM users WHERE email = $1`)
+err := db.GetOne(ctx, qUserByEmail, &row, email)
+```
+
+`Query.Name()` labels Prometheus metrics; `Query.String()` is SQL (also in otel spans).
+
+## Transactions
+
+```go
+err := db.WithTransaction(ctx, func(ctx context.Context) error {
+    return db.Exec(ctx, qInsertUser, args...)
+})
+```
+
+`db` implements `port.Transactor` via `WithinTransaction`.
+
+Nested `WithTransaction` reuses the outer transaction.
+
+## Adapter error mapping
+
+Map in repository adapters, not in conn-sql:
+
+| conn-sql | typical domain |
+|----------|----------------|
+| `ErrNoRows` | `ErrNotFound` |
+| `ErrMultipleRows` | `ErrConflict` |
+
+```go
+if connsql.IsNotFound(err) {
+    return domain.ErrNotFound
+}
+```
+
+## Probe
+
+`ProbeReady(ctx)` pings the database (ops readiness pattern).
+
+## Related packages
+
+- [`github.com/omcrgnt/port`](../port) — `Transactor` interface
