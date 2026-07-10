@@ -12,7 +12,7 @@ import (
 	"go.opentelemetry.io/otel/metric"
 )
 
-// DB is the Postgres SQL resource. Catalog field: *DB (Configurable).
+// DB is the SQL database resource. Catalog field: *DB (Configurable).
 type DB struct {
 	sqlx   *sqlx.DB
 	sqlDB  *sql.DB

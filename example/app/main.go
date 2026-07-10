@@ -3,7 +3,7 @@ package main
 import (
 	"log"
 
-	_ "github.com/jackc/pgx/v5/stdlib"
+	_ "github.com/omcrgnt/conn-sql/postgres"
 
 	connsql "github.com/omcrgnt/conn-sql"
 	"github.com/omcrgnt/app"

@@ -1,12 +1,16 @@
 # conn-sql
 
-Postgres SQL resource for omcrgnt apps: DSN-only config, `vinovest/sqlx`, `XSAM/otelsql`, ctx-first API.
+SQL resource for omcrgnt apps: DSN-only config, `vinovest/sqlx`, `XSAM/otelsql`, ctx-first API.
 
-## Driver import (application)
+## Driver shim (application)
+
+Import the driver shim for your database URL scheme (registers `database/sql` driver and DSN parsing):
 
 ```go
-import _ "github.com/jackc/pgx/v5/stdlib"
+import _ "github.com/omcrgnt/conn-sql/postgres"
 ```
+
+Future: `import _ "github.com/omcrgnt/conn-sql/mysql"` for `mysql://` URLs.
 
 ## Catalog
 
