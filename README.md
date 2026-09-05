@@ -83,6 +83,43 @@ if connsql.IsNotFound(err) {
 
 `ProbeReady(ctx)` pings the database (ops readiness pattern).
 
+## Docker (Postgres)
+
+Fragment for local app / system tests: [`docker/service/postgres.yml`](docker/service/postgres.yml)
+(single `postgres` service — migrations run from the Go app at startup, not a separate init
+container).
+
+```bash
+docker compose -f docker/service/postgres.yml up -d
+```
+
+| Env | Default |
+|-----|---------|
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` | `postgres` / `postgres` |
+| `POSTGRES_DB` | `app` |
+| `POSTGRES_PORT` | `5432` |
+
+App compose via git `include` (`#main`):
+
+```yaml
+include:
+  - path: https://github.com/omcrgnt/conn-sql.git#main:docker/service/postgres.yml
+```
+
+Or `extends` (rename / override, e.g. to scope to an `app` profile only):
+
+```yaml
+services:
+  postgres:
+    extends:
+      file: path/to/conn-sql/docker/service/postgres.yml
+      service: postgres
+    profiles: ["app"]
+```
+
+`CONN_SQL_DSN` on the Go side points at this service by name, e.g.
+`postgres://postgres:postgres@postgres:5432/app?sslmode=disable`.
+
 ## Related packages
 
 - [`github.com/omcrgnt/port`](../port) — `Transactor` interface
