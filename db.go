@@ -33,6 +33,14 @@ func (db *DB) Label() string {
 	return db.label
 }
 
+// SQLDB returns the underlying *sql.DB — the same pool every other DB
+// method uses — for callers that need to hand it to a database/sql-
+// compatible library directly (e.g. a schema-migration engine) rather than
+// go through connsql's own Query/Exec helpers.
+func (db *DB) SQLDB() *sql.DB {
+	return db.sqlDB
+}
+
 // Close closes the connection pool.
 func (db *DB) Close(_ context.Context) error {
 	if db == nil || db.closed {
